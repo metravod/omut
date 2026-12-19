@@ -128,7 +128,7 @@ func TestHelpListsEveryCommandAndFlag(t *testing.T) {
 		}
 	}
 	for cmd, flags := range map[string][]string{
-		"start":   {"--private", "--by agent/model"},
+		"start":   {"--private", "--preview", "--by agent/model"},
 		"check":   {"--fail-on level", "--json"},
 		"context": {"--json"},
 		"dream":   {"--apply", "--json"},

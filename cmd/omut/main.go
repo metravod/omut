@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/metravod/omut/internal/check"
+	"github.com/metravod/omut/internal/hook"
 	"github.com/metravod/omut/internal/meta"
 	"github.com/metravod/omut/internal/pack"
 	"github.com/metravod/omut/internal/scaffold"
@@ -187,9 +188,13 @@ func cmdStart(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("start", flag.ContinueOnError)
 	by := byFlag(fs)
 	private := fs.Bool("private", false, "keep the whole meta out of git, through .git/info/exclude (a repository that is not yours)")
+	preview := fs.Bool("preview", false, "print what a session would get, as omut hook start --preview does; writes nothing")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return err
+	}
+	if *preview {
+		return cmdPreview(pos, out)
 	}
 	p, dir, name, err := target(pos)
 	if err != nil {
@@ -234,6 +239,41 @@ func sameDir(a, b string) bool {
 	ai, err1 := os.Stat(a)
 	bi, err2 := os.Stat(b)
 	return err1 == nil && err2 == nil && os.SameFile(ai, bi)
+}
+
+// cmdPreview prints what a session would get, the text of omut hook start
+// --preview: how a human sees what the agent sees (D28). It writes nothing:
+// where start would lay a meta down, it says there is none. Without a name
+// it is the directory itself, so a linked worktree reads as a session in it
+// would; in a pack, a project is named as for start, and the root, or ..
+// from a project, is the lead's overview.
+func cmdPreview(pos []string, out io.Writer) error {
+	if len(pos) > 1 {
+		return errors.New("one project at a time")
+	}
+	dir := "."
+	if len(pos) == 1 {
+		dir = pos[0]
+		if p, err := findPack(); err == nil {
+			if abs, err := filepath.Abs(pos[0]); err == nil && sameDir(abs, p.Root) {
+				dir = p.Root
+			} else if name, err := p.Resolve(pos[0]); err != nil {
+				return err
+			} else if _, err := os.Stat(p.Dir(name)); err != nil {
+				return fmt.Errorf("no project %s", name)
+			} else {
+				dir = p.Dir(name)
+			}
+		} else if !errors.Is(err, pack.ErrNoPack) {
+			return err
+		}
+	}
+	text := hook.Start(dir)
+	if text == "" {
+		return errNoMeta
+	}
+	fmt.Fprint(out, text)
+	return nil
 }
 
 const privateNote = `

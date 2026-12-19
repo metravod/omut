@@ -48,6 +48,12 @@ func cmdHook(args []string, out io.Writer, stdin *os.File, stderr io.Writer) err
 	case "start":
 		text := hook.Start(dir)
 		if text == "" {
+			// The hook is silent where there is no meta, so it can be
+			// installed globally; its preview is a person looking, and
+			// says what it found (D28).
+			if *preview {
+				return errNoMeta
+			}
 			return nil
 		}
 		if *agent == "cursor" && !*preview {

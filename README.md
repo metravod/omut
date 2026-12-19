@@ -30,6 +30,8 @@ Ask your agent to inspect the project and fill its memory using the rules in `.o
 
 Not your repository? See [On a repository that is not yours](#on-a-repository-that-is-not-yours).
 
+What a session starts from — the brief, what waits for a decision, the unfinished threads — `omut start --preview` prints, so you can read what your agent reads.
+
 Two optional steps:
 - **Load the meta at every session start** (Claude Code, in `~/.claude/settings.json`; recipes for Codex, Cursor and git in [docs/hooks.md](docs/hooks.md)):
   ```json
@@ -140,7 +142,7 @@ The overview omits project footprints, local memory, logs and decided project re
 | Command | What it does |
 |---|---|
 | `init [dir]` | create a pack |
-| `start [project] [--private]` | a new project, or adopt an existing directory; `--private` keeps the meta out of git |
+| `start [project] [--private] [--preview]` | a new project, or adopt an existing directory; `--private` keeps the meta out of git; `--preview` prints what a session would get, and writes nothing |
 | `freeze` / `thaw [project]` | freeze / unfreeze |
 | `kill <project> --yes --reason "..."` | remove, write a tombstone, list the mentions; refuses over unsaved work |
 | `check [project] [--json] [--fail-on warn]` | the report; non-zero exit on shape errors |
@@ -149,7 +151,7 @@ The overview omits project footprints, local memory, logs and decided project re
 | `zero [project]` | repair the scaffold, update the tool files |
 | `hook start\|commit` | session context for agents, a git pre-commit reminder ([recipes](docs/hooks.md)) |
 
-`check`, `context`, `zero`, `freeze` and `thaw` work on a single repository without a pack, from any subdirectory or git worktree of it. In a subdirectory, `omut start` won't lay a second meta by accident; `omut start .` gives it its own, for a part of a monorepo. The templates are plain markdown in [`templates/`](templates/), so all of it can be set up by hand too.
+`start --preview`, `check`, `context`, `zero`, `freeze` and `thaw` work on a single repository without a pack, from any subdirectory or git worktree of it. In a subdirectory, `omut start` won't lay a second meta by accident; `omut start .` gives it its own, for a part of a monorepo. The templates are plain markdown in [`templates/`](templates/), so all of it can be set up by hand too.
 
 ## Install
 

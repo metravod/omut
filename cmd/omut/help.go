@@ -29,7 +29,9 @@ Start here:
 Then tell your agent: "adopt this project following .omut/README.md".
 
 Commands:
-  start [project] [--private]    give a project its meta, or adopt a directory
+  start [project] [--private] [--preview]
+                                 give a project its meta, or adopt a directory
+                                 --preview prints what a session would get
   check [project] [--json] [--fail-on warn]
                                  report on the shape and freshness of the meta
   context [project] [--json]      assemble meta and observe local Git state
@@ -62,10 +64,16 @@ only inside the project or the pack it works on.
 
 // helpTexts holds one text per command; printHelp adds the flags.
 var helpTexts = map[string]string{
-	"start": `omut start [project] [--private] [--by agent/model]
+	"start": `omut start [project] [--private] [--preview] [--by agent/model]
 
 Gives a project its meta: a new directory, or an existing one as it is. Safe to
 repeat: it only adds what is missing.
+
+With --preview it only looks: prints what a session would get, the same text
+as omut hook start --preview (omut help hook), and writes nothing; --private
+and --by are not used. Where there is no meta it says so and exits 1, instead
+of laying one down. The project is chosen as below; at a pack root, or named
+.. from a project, it is the lead's overview.
 
 Which project:
   inside a pack   the project named, or the one you are in, at any depth. A
@@ -113,6 +121,8 @@ Refuses:
   a path inside a pack that is not right under its root
   --private: outside git; on a directory that doesn't exist; where git tracks
   .omut/ (committed or staged)
+  --preview: a project that doesn't exist; where there is no meta, which it
+  says instead of laying one down
 
 --private over a .omut/ not yet in git keeps it as it is and makes it private.
 What an earlier omut start did to AGENTS.md and CLAUDE.md stays, and omut says
@@ -129,7 +139,8 @@ unverified until an agent fills them in. Tell your agent "adopt this project
 following .omut/README.md"; omut help meta shows those rules. In a repository
 whose origin is on GitHub, start also prints a badge line for README.md.
 
-Exit code: 0 done or nothing to do; 1 refused, with the reason on stderr.
+Exit code: 0 done, nothing to do or a preview printed; 1 refused, with the
+reason on stderr.
 `,
 
 	"check": `omut check [project] [--json] [--fail-on warn]
@@ -367,9 +378,10 @@ Exit code: 0 removed; 1 refused, with the reason on stderr.
 
 For agents' and git's hooks. When no hook is wired, an agent may run start
 itself at session start, as the pointer block tells it. Only reads. Says
-nothing and exits 0 where there is no meta, so it is safe to install globally.
-omut installs no hook itself: those files are yours. In a linked worktree it
-finds the clone's meta in the main checkout and gives the agent the full path.
+nothing and exits 0 where there is no meta, so it is safe to install globally;
+--preview is the exception: it says so and exits 1. omut installs no hook
+itself: those files are yours. In a linked worktree it finds the clone's meta
+in the main checkout and gives the agent the full path.
 
   start    at an agent's session start: prints the brief, this copy's footprint
            (Access and Runbook stay in the file behind a pointer), explicit
@@ -385,7 +397,8 @@ finds the clone's meta in the main checkout and gives the agent the full path.
            incomplete-context notices.
   preview  with start: prints what a session would get, without an agent
            payload. How a human sees what the agent sees, and how a silent
-           hook is debugged.
+           hook is debugged: where there is no meta, it says so and exits 1.
+           omut start --preview is the same view.
   commit   as git's pre-commit: reminds on stderr when staged work is newer than
            .omut/log.md; blocks a commit carrying meta with shape errors.
 
@@ -400,7 +413,7 @@ Install for Claude Code, in ~/.claude/settings.json:
 Codex, Cursor, CI and the badge:
   https://github.com/metravod/omut/blob/main/docs/hooks.md
 
-Exit code: 0, but 1 when commit blocks.
+Exit code: 0; 1 when commit blocks, and when start --preview finds no meta.
 `,
 
 	"version": `omut version
