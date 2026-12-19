@@ -1,6 +1,6 @@
 ---
 status: active
-updated: 2026-11-12
+updated: 2026-12-20
 verified: 2026-12-20
 by: opencode/glm-5.4
 dreamed: 2026-11-11
@@ -19,7 +19,7 @@ GitHub: github.com/metravod/omut (public, 2026-11-01). CI and scheduled meta che
 - Released v0.11.1 (2026-11-11): memory dreaming — `omut dream` and the volume-based `dreamed:` reminder (D25) — and the lean startup selection (D26) → threads/release-v0.11.0.md, threads/release-v0.11.1.md. Earlier releases and their evidence live in the log and log-archive.
 - The format works end to end: one memory per clone (D17), two layers (D15), the ADR registry (D14), private meta (D16), budgets (D19), work plans (D23), assembled context with Git observations (D21–D22), agent-owned verification through claims (D11) and rules that travel in `.omut/README.md` (D12). The decisions hold the reasons; the release threads hold the evidence.
 - Launch preparation stands: the memorilla comparison → docs/research/competitors.md; the Russian Threads introduction drafted, image and publication pending → threads/threads-introduction.md; comparative benchmarking stopped after the pilot, no task-success regression (D20) → docs/research/handoff-benchmark-results.md.
-**Verified:** v0.11.0 and v0.11.1 main CI, macOS release gate, six archives/checksums each, Homebrew casks, checksum-verified installers and released-binary smoke → threads/release-v0.11.0.md, threads/release-v0.11.1.md. The first dream's four claims ran against reality on 2026-11-11; three held, the version claim was corrected. go vet ./... and go test ./... pass; size regressions include Cyrillic and LF/CRLF. Native private Codex startup/continuation, worktree recovery and safe opt-out → docs/handoff.md, docs/research/hn-prelaunch-review.md. Earlier release/live-check history → log-archive/brief-before-prelaunch-2026-11-05.md.
+**Verified:** re-checked 2026-12-20: v0.11.2 is intact (release workflow green, six archives and checksums published, the darwin/arm64 digest matches, cask 0.11.2), go vet ./... and go test ./... pass, main == origin, and this copy's six instance claims ran their `how` and hold. At release time: v0.11.0–v0.11.2 main CI, macOS release gate, checksum-verified installers and released-binary smoke → threads/release-v0.11.0.md, threads/release-v0.11.1.md, threads/release-v0.11.2.md. Size regressions include Cyrillic and LF/CRLF. Native private Codex startup/continuation, worktree recovery and safe opt-out → docs/handoff.md, docs/research/hn-prelaunch-review.md. Earlier release/live-check history → log-archive/brief-before-prelaunch-2026-11-05.md.
 **Not verified:** cross-provider or comparative task-quality gains, context token savings or a fresh lead using the new overview, actual crash recovery, Codex resume/compact/fork, Cursor hooks, D18's memory question during a real adoption, a fresh agent deciding from help alone, the badge on another repository, and performance on a large pack.
 
 ## Next
