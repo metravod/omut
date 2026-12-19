@@ -1,8 +1,8 @@
 ---
 status: active
 updated: 2026-11-12
-verified: 2026-11-11
-by: zcode/glm-5.3
+verified: 2026-12-20
+by: opencode/glm-5.4
 dreamed: 2026-11-11
 ---
 ## Why
