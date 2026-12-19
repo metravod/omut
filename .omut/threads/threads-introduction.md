@@ -1,8 +1,7 @@
 ---
-status: parked
-updated: 2026-11-07
-by: codex/GPT-6
-parked_because: priority
+status: dropped
+updated: 2026-12-20
+by: opencode/glm-5.4
 ---
 # First Threads post
 
@@ -26,5 +25,5 @@ Suggested first reply: https://github.com/metravod/omut, then separate copyable 
 
 **Verified:** Claims and commands checked against README.md, current brief and D1/D11/D20. Meta's published creator guidance supports pairing images with explanatory text, but does not establish results for this proposed post: https://about.fb.com/news/2024/10/find-your-community-with-new-threads-educational-insights/.
 **Not verified:** Audience response, reach, actual image readability, or any effect of placing a link in a reply.
-**Open:** Human's choice of wording and whether to render the proposed visual. No publication requested.
-**Next step:** If this direction is chosen, produce the image and check it at phone size; keep installation instructions selectable in the reply.
+**Open:** none. Dropped 2026-12-20 in the second dream: the human took promotion out of the project.
+**Next step:** none; the draft stays as written on 2026-11-07.
