@@ -435,6 +435,63 @@ func TestStaleBriefWithGit(t *testing.T) {
 	}
 }
 
+// A shallow clone's oldest commit stands for all the history before it: git
+// shows it as creating every file. When it is the last commit that touched
+// the project, check can't date the last change: no stale-brief from its
+// date, and the clone says so (shallow-history). Uncommitted work is a
+// change all the same, and once the history reaches past the change the
+// rule is exact.
+func TestStaleBriefInAShallowClone(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("no git")
+	}
+	src := filepath.Join(t.TempDir(), "hn")
+	standalone(t, src, "2021-01-01")
+	git(t, src, "init", "-q")
+	git(t, src, "add", ".")
+	t.Setenv("GIT_COMMITTER_DATE", "2020-06-01T12:00:00Z")
+	git(t, src, "commit", "-q", "-m", "old work")
+	// Work newer than the brief, then a commit that touches only the meta.
+	write(t, filepath.Join(src, "main.py"), "print(1)\n")
+	t.Setenv("GIT_COMMITTER_DATE", "2022-06-01T12:00:00Z")
+	git(t, src, "add", "main.py")
+	git(t, src, "commit", "-q", "-m", "work")
+	os.Unsetenv("GIT_COMMITTER_DATE")
+	write(t, filepath.Join(src, ".omut/log.md"), "- 2021-01-01 · t/t · meta\n")
+	git(t, src, "commit", "-q", "-am", "meta")
+
+	clone := func(depth string) string {
+		dir := filepath.Join(t.TempDir(), "hn")
+		args := []string{"clone", "-q"}
+		if depth != "" {
+			args = append(args, "--depth", depth)
+		}
+		git(t, filepath.Dir(dir), append(args, "file://"+src, dir)...)
+		return dir
+	}
+	// Complete history: the change is dated exactly.
+	if fs := findings(t, clone("")); !has(fs, "hn", "stale-brief") || has(fs, "hn", "shallow-history") {
+		t.Errorf("a complete clone: %+v", fs)
+	}
+	// The oldest commit is the meta-only one, or the change itself: git shows
+	// either as creating every file, which dates nothing.
+	for _, depth := range []string{"1", "2"} {
+		if fs := findings(t, clone(depth)); has(fs, "hn", "stale-brief") || !has(fs, "hn", "shallow-history") {
+			t.Errorf("depth %s: %+v", depth, fs)
+		}
+	}
+	// The history reaches past the change: exact again.
+	if fs := findings(t, clone("3")); !has(fs, "hn", "stale-brief") || has(fs, "hn", "shallow-history") {
+		t.Errorf("depth 3: %+v", fs)
+	}
+	// Uncommitted work is a change whatever the history holds.
+	dir := clone("1")
+	write(t, filepath.Join(dir, "docs/notes.md"), "edited\n")
+	if fs := findings(t, dir); !has(fs, "hn", "stale-brief") || has(fs, "hn", "shallow-history") {
+		t.Errorf("an uncommitted edit in a shallow clone: %+v", fs)
+	}
+}
+
 func TestPointerThroughClaudeLocal(t *testing.T) {
 	proj := filepath.Join(t.TempDir(), "hn")
 	standalone(t, proj, time.Now().Format("2006-01-02"))

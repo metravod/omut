@@ -294,8 +294,12 @@ func checkBrief(r *report, d *meta.Doc, dir string, opt Options) {
 		r.add("frozen-but-live", Warn, d.Path, live.Line, "the project is frozen, but \"Where it lives\" (here or in .omut/local/instance.md) is not empty: make sure nothing is still running")
 	}
 	if updatedOK {
-		if when, what := newestChange(dir); !when.IsZero() && dayAfter(when, updated) {
+		when, what, blind := newestChange(dir)
+		switch {
+		case !when.IsZero() && dayAfter(when, updated):
 			r.add("stale-brief", Warn, d.Path, d.FrontLine["updated"], "the project changed on %s (%s), the brief was updated %s", when.Format(meta.DateLayout), what, d.Front["updated"])
+		case blind:
+			r.add("shallow-history", Info, d.Path, d.FrontLine["updated"], "the clone is shallow and its oldest commit is the last one that touched the project: whether it changed after %s can't be told; fetch the history (fetch-depth: 0 in CI)", d.Front["updated"])
 		}
 	}
 }
@@ -325,18 +329,21 @@ func checkDreamFields(r *report, d *meta.Doc) {
 // plus the mtimes of files git reports as changed or untracked, so a fresh
 // clone, where every mtime is the clone date, is not a change. Without git
 // it is the newest file mtime outside hidden directories. A symlinked
-// project is resolved first: the walk doesn't descend into a link.
-func newestChange(dir string) (time.Time, string) {
+// project is resolved first: the walk doesn't descend into a link. blind is
+// true when a shallow clone's commits can't date the change (lastCommit).
+func newestChange(dir string) (when time.Time, what string, blind bool) {
 	dir = resolve(dir)
 	if isRepo(dir) {
-		if when, what, ok := dirtyChange(dir); ok {
-			if commit := lastCommit(dir); commit.After(when) {
-				return commit, "last commit"
+		if dirty, path, ok := dirtyChange(dir); ok {
+			commit, blind := lastCommit(dir)
+			if commit.After(dirty) {
+				return commit, "last commit", blind
 			}
-			return when, what
+			return dirty, path, blind
 		}
 	}
-	return walkChange(dir)
+	when, what = walkChange(dir)
+	return when, what, false
 }
 
 // NewestUnsaved finds the latest change outside .omut/ that no commit
@@ -366,13 +373,43 @@ func isRepo(dir string) bool {
 
 // lastCommit is the date of the last commit that touched anything outside
 // .omut/; zero in a repository without commits. It keeps the committer's
-// own time zone: `updated` was written in it, and CI runs in UTC.
-func lastCommit(dir string) time.Time {
-	out, _ := exec.Command("git", "-C", dir, "log", "-1", "--format=%cI", "--", ".", ":(exclude)"+pack.MetaDir).Output()
-	if t, err := time.Parse(time.RFC3339, strings.TrimSpace(string(out))); err == nil {
-		return t
+// own time zone: `updated` was written in it, and CI runs in UTC. blind is
+// true when a shallow clone can't answer: its oldest commits stand for all
+// the history before them, and git shows each as creating every file it
+// has, so they are left out; when nothing else is left, the last change is
+// unknown, not their date.
+func lastCommit(dir string) (when time.Time, blind bool) {
+	args := []string{"-C", dir, "log", "-1", "--format=%cI"}
+	cuts := shallowCuts(dir)
+	if len(cuts) > 0 {
+		// With --not on the line git adds no HEAD of its own.
+		args = append(args, "HEAD", "--not")
+		args = append(args, cuts...)
 	}
-	return time.Time{}
+	args = append(args, "--", ".", ":(exclude)"+pack.MetaDir)
+	out, _ := exec.Command("git", args...).Output()
+	if t, err := time.Parse(time.RFC3339, strings.TrimSpace(string(out))); err == nil {
+		return t, false
+	}
+	return time.Time{}, len(cuts) > 0
+}
+
+// shallowCuts lists the commits where a shallow clone's history ends, from
+// the repository's shallow file; none in a complete clone.
+func shallowCuts(dir string) []string {
+	out, err := exec.Command("git", "-C", dir, "rev-parse", "--git-path", "shallow").Output()
+	if err != nil {
+		return nil
+	}
+	path := strings.TrimSpace(string(out))
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(dir, path)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	return strings.Fields(string(b))
 }
 
 // dirtyChange is the newest mtime among the files git reports as changed

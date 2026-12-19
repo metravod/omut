@@ -51,6 +51,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the whole history: check dates the last change from it
       - uses: actions/setup-go@v5
         with:
           go-version: stable
@@ -59,6 +61,8 @@ jobs:
 ```
 
 `--fail-on` needs omut 0.2.0 or later. Drop it to fail on shape errors only.
+
+`fetch-depth: 0` gives the check the whole history. A shallow clone, the default checkout, can't tell whether the project changed after the brief's `updated` when its oldest commit is the last one outside `.omut/`; `check` then says so (`shallow-history`) instead of guessing, and with the history it is exact.
 
 The badge, in the project's `README.md`, links to `.omut/`, where GitHub shows `.omut/README.md`: what the meta is and how to read it. `omut start` prints it with the owner, repository and branch filled in when it adopts the root of a GitHub repository; otherwise put yours in the URL.
 

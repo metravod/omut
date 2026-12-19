@@ -15,7 +15,7 @@ A Go CLI with no dependencies. Agents keep project memory as markdown; the CLI l
 GitHub: github.com/metravod/omut (public, 2026-11-01). CI and scheduled meta checks: `.github/workflows/ci.yml` and `omut.yml`. Tagged releases use `release.yml`, `macos.yml` and goreleaser; packages go to metravod/homebrew-tap. Install options: README.md. Nothing runs as a service. This copy: local/instance.md.
 
 ## Now
-- Unreleased on main (2026-12-20): `omut start --preview` — the human's view of a session's context, the text of `hook start --preview`, never a write (D28) → threads/start-preview.md.
+- Unreleased on main (2026-12-20): `omut start --preview` — the human's view of a session's context, the text of `hook start --preview`, never a write (D28) → threads/start-preview.md; no false `stale-brief` from a shallow clone, the unknown said as `shallow-history` → threads/shallow-history.md.
 - v0.11.2 (2026-11-12, patch): the pointer block and the project rules carry the degraded-mode fallback — with omut installed, `omut hook start` gives the session start assembled; without it, the agent may suggest the human install omut (Homebrew or install.sh, no Go). Spec §3 and the hook rows in spec/help say an agent may run start when no hook is wired. Verified: workflow green, checksums, cask, released-binary smoke, brew upgrade and zero across the pack → threads/release-v0.11.2.md.
 - Released v0.11.1 (2026-11-11): memory dreaming — `omut dream` and the volume-based `dreamed:` reminder (D25) — and the lean startup selection (D26) → threads/release-v0.11.0.md, threads/release-v0.11.1.md. Earlier releases and their evidence live in the log and log-archive.
 - The format works end to end: one memory per clone (D17), two layers (D15), the ADR registry (D14), private meta (D16), budgets (D19), work plans (D23), assembled context with Git observations (D21–D22), agent-owned verification through claims (D11) and rules that travel in `.omut/README.md` (D12). The decisions hold the reasons; the release threads hold the evidence.
@@ -24,8 +24,7 @@ GitHub: github.com/metravod/omut (public, 2026-11-01). CI and scheduled meta che
 **Not verified:** cross-provider or comparative task-quality gains, context token savings or a fresh lead using the new overview, actual crash recovery, Codex resume/compact/fork, Cursor hooks, D18's memory question during a real adoption, a fresh agent deciding from help alone, the badge on another repository, and performance on a large pack.
 
 ## Next
-1. Release what is on main: `omut start --preview` (D28), alone or together with the `stale-brief` fix → threads/start-preview.md.
-2. Fix the false `stale-brief` in a shallow clone: under the default checkout of the CI recipe (docs/hooks.md) a commit that touches only `.omut/` counts as a change of the project. Found and reproduced 2026-12-20.
-3. Take or drop the four candidates of the 2026-11-24 pack review — a stale-pack-brief finding, shape errors first in `hook start`, a way to record what the human reports, the pack cleanup; their plan is this copy's local/plans/pack-review.md (D24).
-4. Try the badge on another public repository, then the Cursor hook recipe → docs/hooks.md.
-5. Live with the active pack; keep copy-only facts in local/ and give checkable claims their `how` → docs/research/reality-check.md.
+1. Release v0.11.3 from main: `omut start --preview` (D28) and the end of the false `stale-brief` in a shallow clone → threads/start-preview.md, threads/shallow-history.md.
+2. Take or drop the four candidates of the 2026-11-24 pack review — a stale-pack-brief finding, shape errors first in `hook start`, a way to record what the human reports, the pack cleanup; their plan is this copy's local/plans/pack-review.md (D24).
+3. Try the badge on another public repository, then the Cursor hook recipe → docs/hooks.md.
+4. Live with the active pack; keep copy-only facts in local/ and give checkable claims their `how` → docs/research/reality-check.md.

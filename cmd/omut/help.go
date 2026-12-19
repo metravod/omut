@@ -432,7 +432,7 @@ var checkRules = []checkRule{
 	{"scaffold", "error", `the pack root lacks a tool or meta file; zero fixes it`},
 	{"local-in-git", "error", `git tracks files of .omut/local/`},
 	{"size", "warn", `brief over 60 lines / 6000 Unicode characters, a thread or selected plan over 80 / 8000; log over 50 entries`},
-	{"stale-brief", "warn", `the project changed after the brief's "updated"`},
+	{"stale-brief", "warn", `the project changed after the brief's "updated"; a shallow clone's oldest commit is no change`},
 	{"unverified", "warn", `an active project's "verified" is empty or over 30 days old`},
 	{"unseen", "warn", `in an active project, a claim with how: not seen for 30 days`},
 	{"frozen-but-live", "warn", `frozen, but "Where it lives" is not empty`},
@@ -443,6 +443,7 @@ var checkRules = []checkRule{
 	{"pointer", "warn", `no block in AGENTS.md, CLAUDE.md not leading to it, no .omut/README.md`},
 	{"unchecked", "info", `claims without how:, counted per file`},
 	{"stalled-thread", "info", `an active thread not updated for over 14 days`},
+	{"shallow-history", "info", `a shallow clone: its oldest commit is the last one outside .omut/, so whether the project changed after "updated" can't be told (fetch the history; fetch-depth: 0 in CI)`},
 	{"open-decision", "info", `open and doubted decisions, waiting ADRs: a list for the human`},
 	{"outdated", "info", `a tool file differs from this version's template; zero updates it`},
 }
